@@ -129,7 +129,7 @@ export async function pageTimer(root) {
     if (v.length < 3) return "";
     const max = Math.max(...v), min = Math.min(...v), w = 300, h = 54;
     const pts = v.map((x, i) => `${(i / (v.length - 1)) * w},${h - 4 - ((x - min) / (max - min || 1)) * (h - 8)}`).join(" ");
-    return `<figure class="spark" aria-label="آخر ${v.length} حل"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" direction="ltr"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption>آخر ${v.length} حل — الأقل تحت أفضل</figcaption></figure>`;
+    return `<figure class="spark" aria-label="آخر ${v.length} حل"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" direction="ltr"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption>آخر ${v.length} حل — الأسرع تحت</figcaption></figure>`;
   }
   $("#list").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-a]");

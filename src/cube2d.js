@@ -109,3 +109,69 @@ export function diagram(item, auf = "") {
   if (mode === "iso") return isoSVG(s, LEARN, false);
   return llSVG(s, mode);
 }
+
+/**
+ * Picture of the cube after beginner step n (1..7).
+ * Pieces not solved yet are grey. Steps 1–2 are drawn white-side-up so the cross/layer is visible.
+ * Piece ids (Kociemba): corners 0–3 / edges 0–3 = yellow layer, corners 4–7 / edges 4–7 = white layer, edges 8–11 = middle.
+ */
+export function stageSVG(n) {
+  const c = new Cube();
+  if (n === 6) c.co = [1, 2, 1, 2, 0, 0, 0, 0]; // corners in place, still twisted
+  const show = (kind, piece, color) => {
+    if (kind === "c") {
+      if (piece >= 4) return n >= 2;
+      return n >= 6;
+    }
+    if (piece >= 8) return n >= 3;
+    if (piece >= 4) return true;
+    if (n >= 5) return true;
+    if (n === 4) return color === "U"; // yellow cross: only the yellow side of the edge
+    return false;
+  };
+  const f0 = c.asString();
+  const vis = new Array(54).fill(false);
+  [4, 13, 22, 31, 40, 49].forEach((k) => (vis[k] = true));
+  c.cp.forEach((p, i) => CF[i].forEach((k) => (vis[k] = show("c", p, f0[k]))));
+  c.ep.forEach((p, i) => EF[i].forEach((k) => (vis[k] = show("e", p, f0[k]))));
+  let f = f0.split("").map((ch, k) => (vis[k] ? ch : "."));
+  if (n <= 2) {
+    // view with white on top (z2): rebuild facelets through a rotated cube carrying marks
+    const map = rotMapZ2();
+    f = map.map((src) => f[src]);
+  }
+  return isoFacelets(f.join(""));
+}
+// After a z2 rotation, which original facelet lands on each position (from sticker geometry).
+function rotMapZ2() {
+  const out = [];
+  const FACES = "URFDLB";
+  const pos = (k) => { const face = FACES[Math.floor(k / 9)], i = k % 9, r = Math.floor(i / 3), c = i % 3;
+    if (face === "U") return [c - 1, 1, r - 1, 0, 1, 0];
+    if (face === "R") return [1, 1 - r, 1 - c, 1, 0, 0];
+    if (face === "F") return [c - 1, 1 - r, 1, 0, 0, 1];
+    if (face === "D") return [c - 1, -1, 1 - r, 0, -1, 0];
+    if (face === "L") return [-1, 1 - r, c - 1, -1, 0, 0];
+    return [1 - c, 1 - r, -1, 0, 0, -1]; };
+  // z2: (x,y,z) -> (-x,-y,z)
+  const key = (p) => p.join(",");
+  const where = {};
+  for (let k = 0; k < 54; k++) where[key(pos(k))] = k;
+  for (let k = 0; k < 54; k++) { const p = pos(k); out[where[key([-p[0], -p[1], p[2], -p[3], -p[4], p[5]])]] = k; }
+  return out;
+}
+function isoFacelets(f) {
+  const k = 15, cx = 50, cy = 12;
+  const P = (x, y, z) => [cx + (x - z) * k * 0.866, cy + (x + z) * k * 0.5 + (3 - y) * k];
+  const poly = (pts, fill) => `<polygon points="${pts.map((p) => p.map((v) => v.toFixed(2)).join(",")).join(" ")}" fill="${fill}" stroke="${BODY}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  const col = (ch) => (ch === "." ? GREY : LEARN[ch]);
+  const a = 0.09, b = 0.91;
+  let out = `<svg viewBox="0 0 100 104" xmlns="http://www.w3.org/2000/svg" direction="ltr" class="cd">`;
+  out += poly([P(0, 3, 0), P(3, 3, 0), P(3, 3, 3), P(3, 0, 3), P(0, 0, 3), P(0, 3, 3)], BODY);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    out += poly([P(c + a, 3, r + a), P(c + b, 3, r + a), P(c + b, 3, r + b), P(c + a, 3, r + b)], col(f[off.U + r * 3 + c]));
+    out += poly([P(c + a, 3 - r - a, 3), P(c + b, 3 - r - a, 3), P(c + b, 3 - r - b, 3), P(c + a, 3 - r - b, 3)], col(f[off.F + r * 3 + c]));
+    out += poly([P(3, 3 - r - a, 3 - c - a), P(3, 3 - r - a, 3 - c - b), P(3, 3 - r - b, 3 - c - b), P(3, 3 - r - b, 3 - c - a)], col(f[off.R + r * 3 + c]));
+  }
+  return out + "</svg>";
+}

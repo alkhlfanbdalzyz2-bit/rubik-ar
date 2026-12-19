@@ -1,7 +1,8 @@
 import "./styles.css";
 import DATA from "./data.json";
-import { diagram } from "./cube2d.js";
-import { mountPlayer } from "./player.js";
+import { diagram, stageSVG } from "./cube2d.js";
+import { mountPlayer, tokens } from "./player.js";
+import { mountHeroCube } from "./herocube.js";
 import * as store from "./store.js";
 import { NOTATION, BEGINNER, CFOP, F2L_INTRO, LL4, ROUX, ZZ } from "./content.js";
 
@@ -43,6 +44,12 @@ function progressLine(ids) {
 
 /* ---------- inline <x-alg> demo ---------- */
 function hydrateAlgs(root) {
+  root.querySelectorAll("x-stage").forEach((x) => {
+    const fig = document.createElement("figure");
+    fig.className = "stage-fig";
+    fig.innerHTML = `<div class="stage-svg">${stageSVG(Number(x.getAttribute("n")))}</div><figcaption>${esc(x.getAttribute("cap"))}</figcaption>`;
+    x.replaceWith(fig);
+  });
   root.querySelectorAll("x-alg").forEach((x) => {
     const it = ALL[x.id];
     if (!it) return;
@@ -129,6 +136,7 @@ function refreshProgress() {
 }
 
 /* ---------- pages ---------- */
+const HERO_ALG = "R U R' U R U2 R'";
 function pageHome() {
   const learned = Object.values(SETS).flatMap((s) => s.items.map((i) => i.id));
   const c = store.countStatus(DATA.pll.map((x) => x.id).concat(DATA.oll.map((x) => x.id), DATA.f2l.map((x) => x.id)));
@@ -144,7 +152,8 @@ function pageHome() {
         <a class="btn ghost" href="#/timer">افتح المؤقت</a>
       </div>
     </div>
-    <div class="hero-cube" id="heroCube"></div>
+    <figure class="hero-cube"><div id="heroCube" role="img" aria-label="مكعب يطبّق خوارزمية Sune حركة حركة"></div>
+      <figcaption class="hero-alg" dir="ltr" id="heroAlg">${tokens(HERO_ALG).map((t) => `<span>${t}</span>`).join("")}</figcaption></figure>
   </section>
 
   <section class="band">
@@ -170,8 +179,12 @@ function pageHome() {
     <div><b dir="ltr">43,252,003,274,489,856,000</b><span>عدد الحالات الممكنة للمكعب</span></div>
     <div><b>20</b><span>أقصى عدد حركات يحتاجه أي خلط لو انحل بأقصر طريق ممكن</span></div>
   </section>`;
-  const hero = mountPlayer($("#heroCube"), { alg: "R U R' U R U2 R' U2 R' U' R U' R' U2 R", bar: false, tempo: 1, autoplay: true, autoplayDelay: 900, loop: true });
-  void learned; void hero;
+  const spans = [...document.querySelectorAll("#heroAlg span")];
+  const hero = mountHeroCube($("#heroCube"), HERO_ALG, {
+    onMove: (i) => spans.forEach((s, k) => { s.classList.toggle("now", k === i); s.classList.toggle("done", k < i); }),
+  });
+  onLeave(() => hero.stop());
+  void learned;
 }
 export const fmt = (ms) => {
   const s = ms / 1000;
@@ -266,6 +279,6 @@ async function route() {
 window.addEventListener("hashchange", route);
 route();
 
-if ("serviceWorker" in navigator && location.hostname !== "localhost") {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((e) => console.warn("SW", e)));
 }

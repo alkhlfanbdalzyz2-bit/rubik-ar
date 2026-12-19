@@ -50,6 +50,13 @@ export function pageSolver(root) {
     <h1>حلّال مكعبك</h1>
     <p class="lead">لوّن مكعبك هنا وخذ الحل خطوة بخطوة. أمسك مكعبك <b>والأبيض فوق والأخضر قدامك</b> — المراكز ثابتة.</p>
     <div class="palette" role="radiogroup" aria-label="اللون">${FACES.split("").map((x) => `<button role="radio" aria-checked="${x === paint}" data-c="${x}" style="--c:${WCA[x]}" aria-label="${NAMES[x]}"><i></i>${NAMES[x]}</button>`).join("")}</div>
+    <div class="editor">
+      <div class="ed-head"><button class="icon-btn" id="prevF" aria-label="الوجه السابق">→</button>
+        <div><b id="fName"></b><small id="fHint"></small></div>
+        <button class="icon-btn" id="nextF" aria-label="الوجه التالي">←</button></div>
+      <div class="face-big" id="big" dir="ltr"></div>
+    </div>
+    <p class="muted small">اضغط أي وجه بالخريطة تحت عشان تلوّنه:</p>
     <div class="net-edit" id="net" dir="ltr"></div>
     <div class="solver-actions">
       <button class="btn" id="solve">حلّ المكعب</button>
@@ -67,17 +74,30 @@ export function pageSolver(root) {
   const $ = (s) => root.querySelector(s);
   const order = { U: [1, 0], L: [0, 1], F: [1, 1], R: [2, 1], B: [3, 1], D: [1, 2] };
   const off = { U: 0, R: 9, F: 18, D: 27, L: 36, B: 45 };
+  const SEQ = ["F", "R", "B", "L", "U", "D"];
+  const FN = { U: "الوجه الأبيض (فوق)", D: "الوجه الأصفر (تحت)", F: "الوجه الأخضر (قدام)", R: "الوجه الأحمر (يمين)", B: "الوجه الأزرق (ورا)", L: "الوجه البرتقالي (يسار)" };
+  const FH = { U: "اقلب المكعب لين تشوف الأبيض، والأزرق يكون فوقه بالرسمة.", D: "اقلب المكعب لين تشوف الأصفر، والأخضر يكون فوقه بالرسمة.", F: "الأبيض فوق.", R: "الأبيض فوق.", B: "الأبيض فوق.", L: "الأبيض فوق." };
+  let cur = "F";
+  const col = (c) => (c === "." ? "#c8cdd3" : WCA[c]);
   function draw() {
-    $("#net").innerHTML = Object.entries(order).map(([face, [x, y]]) => `<div class="nface" style="grid-column:${x + 1};grid-row:${y + 1}">${
-      Array.from({ length: 9 }, (_, i) => { const k = off[face] + i; const c = f[k]; const center = i === 4;
-        return `<button class="stk" data-k="${k}" ${center ? "disabled" : ""} style="background:${c === "." ? "#c8cdd3" : WCA[c]}" aria-label="${face}${i + 1}: ${c === "." ? "فاضي" : NAMES[c]}"></button>`; }).join("")}</div>`).join("");
+    $("#net").innerHTML = Object.entries(order).map(([face, [x, y]]) => `<button class="nface ${face === cur ? "on" : ""}" data-face="${face}" style="grid-column:${x + 1};grid-row:${y + 1}" aria-label="${FN[face]}">${
+      Array.from({ length: 9 }, (_, i) => `<i style="background:${col(f[off[face] + i])}"></i>`).join("")}</button>`).join("");
+    $("#fName").textContent = FN[cur];
+    $("#fHint").textContent = FH[cur];
+    $("#big").innerHTML = Array.from({ length: 9 }, (_, i) => { const k = off[cur] + i; const c = f[k];
+      return `<button class="stk" data-k="${k}" ${i === 4 ? "disabled" : ""} style="background:${col(c)}" aria-label="مربع ${i + 1}: ${c === "." ? "فاضي" : NAMES[c]}"></button>`; }).join("");
   }
   draw();
+  const go = (d) => { cur = SEQ[(SEQ.indexOf(cur) + d + 6) % 6]; draw(); };
+  $("#prevF").onclick = () => go(-1);
+  $("#nextF").onclick = () => go(1);
   root.addEventListener("click", (e) => {
     const p = e.target.closest("[data-c]");
     if (p) { paint = p.dataset.c; root.querySelectorAll("[data-c]").forEach((b) => b.setAttribute("aria-checked", b === p)); }
+    const nf = e.target.closest("[data-face]");
+    if (nf) { cur = nf.dataset.face; draw(); }
     const s = e.target.closest(".stk");
-    if (s && !s.disabled) { f[Number(s.dataset.k)] = paint; s.style.background = WCA[paint]; s.setAttribute("aria-label", NAMES[paint]); $("#msg").textContent = ""; }
+    if (s && !s.disabled) { f[Number(s.dataset.k)] = paint; $("#msg").textContent = ""; draw(); }
   });
   $("#blank").onclick = () => { f = f.map((c, i) => (i % 9 === 4 ? c : ".")); draw(); $("#out").hidden = true; };
   $("#reset").onclick = () => { f = new Cube().asString().split(""); draw(); $("#out").hidden = true; };

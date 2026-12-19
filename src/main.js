@@ -10,7 +10,7 @@ export const ALL = {};
 for (const k of Object.keys(DATA)) for (const it of DATA[k]) ALL[it.id] = { ...it, set: k };
 export const SETS = {
   pll: { title: "PLL — ترتيب الطبقة الأخيرة", short: "PLL", items: DATA.pll, intro: `<p class="lead">21 حالة. الوجه العلوي كله أصفر، والباقي ترتيب القطع. تعرّف على الحالة من "المصابيح" (زاويتين بنفس اللون على جانب) و"الكتل" (زاوية وحافة متطابقات).</p>` },
-  oll: { title: "OLL — توجيه الطبقة الأخيرة", short: "OLL", items: DATA.oll, intro: `<p class="lead">57 حالة تخلّي الوجه العلوي كله أصفر بخطوة وحدة. لا تحفظهم دفعة وحدة — ابدأ بمجموعة "الصليب" لأنها نفسها حالات الزوايا في الطريقة الرباعية.</p>` },
+  oll: { title: "OLL — توجيه الطبقة الأخيرة", short: "OLL", items: DATA.oll, intro: `<p class="lead">57 حالة تخلّي الوجه العلوي كله أصفر بخطوة وحدة. لا تحفظهم دفعة وحدة — ابدأ بمجموعة "الزائد" لأنها نفسها حالات الزوايا في الطريقة الرباعية.</p>` },
   f2l: { title: "F2L — أول طبقتين", short: "F2L", items: DATA.f2l, intro: F2L_INTRO },
   "4lll": { title: "الطبقة الأخيرة بأربع خطوات", short: "4LLL", items: [...DATA.oll2, ...DATA.pll2], intro: LL4 },
 };
@@ -146,7 +146,7 @@ function pageHome() {
   <section class="hero">
     <div class="hero-text">
       <h1>المكعب ينحل<br>لما تفهم الحركة</h1>
-      <p>من أول صليب أبيض لين 119 خوارزمية CFOP، مع مكعب ثلاثي الأبعاد يطبّق كل حركة قدامك، ومؤقت، وحلّال لمكعبك.</p>
+      <p>من أول زائد أبيض لين 119 خوارزمية CFOP، مع مكعب ثلاثي الأبعاد يطبّق كل حركة قدامك، ومؤقت، وحلّال لمكعبك.</p>
       <div class="hero-cta">
         <a class="btn" href="#/learn">ابدأ من الصفر</a>
         <a class="btn ghost" href="#/timer">افتح المؤقت</a>

@@ -43,7 +43,7 @@ const eoCases = [
   { id: "eo-l", name: "زاوية L", alg: "f R U R' U' f'", note: "خلّ ضلعي الـ L الأصفرين قدام ويمين — مثل الرسمة" },
   { id: "eo-dot", name: "نقطة", alg: "F R U R' U' F' f R U R' U' f'", note: "خوارزمية الخط، يطلع لك L جاهز، وبعدها خوارزمية الـ L" },
 ];
-for (const e of eoCases) out.oll2.push({ ...e, group: "توجيه الحواف (الصليب)", view: "eo", moves: moveCount(e.alg), alts: [], s: caseState(e.alg) });
+for (const e of eoCases) out.oll2.push({ ...e, group: "توجيه الحواف (الزائد)", view: "eo", moves: moveCount(e.alg), alts: [], s: caseState(e.alg) });
 const coNames = { 21: "H", 22: "Pi", 23: "المصابيح (U)", 24: "T", 25: "L (ربطة)", 26: "Antisune", 27: "Sune" };
 for (const n of [27, 26, 21, 22, 23, 24, 25]) {
   const o = OLL.find((x) => x.n === n);
@@ -61,8 +61,8 @@ const B = [
   { id: "b-corner", name: "تنزيل زاوية بيضاء", alg: "R U R' U'", note: "كرّرها حتى تنزل الزاوية في مكانها (بحد أقصى 5 مرات)" },
   { id: "b-right", name: "حافة الطبقة الوسطى لليمين", alg: "U R U' R' U' F' U F" },
   { id: "b-left", name: "حافة الطبقة الوسطى لليسار", alg: "U' L' U L U F U' F'" },
-  { id: "b-cross", name: "الصليب الأصفر", alg: "F R U R' U' F'" },
-  { id: "b-edges", name: "ترتيب حواف الصليب", alg: "R U R' U R U2 R' U" },
+  { id: "b-cross", name: "الزائد الأصفر", alg: "F R U R' U' F'" },
+  { id: "b-edges", name: "ترتيب حواف الزائد", alg: "R U R' U R U2 R' U" },
   { id: "b-cpos", name: "ترتيب الزوايا الصفراء", alg: "U R U' L' U R' U' L" },
   { id: "b-corient", name: "توجيه الزوايا الصفراء", alg: "R' D' R D", note: "كرّرها حتى يصير الأصفر فوق، ثم U للزاوية اللي بعدها" },
 ];

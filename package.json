@@ -12,9 +12,13 @@
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "cubejs": "^1.3.2",
-    "cubing": "^0.66.1"
+    "cubing": "^0.66.1",
+    "npm": "file:./tools/empty"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
+  },
+  "overrides": {
+    "npm": "$npm"
   }
 }
